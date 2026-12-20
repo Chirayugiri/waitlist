@@ -40,7 +40,7 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title=settings.app_name,
         version="1.0.0",
-        description="Production REST API for Kestrel early access waitlist registrations.",
+        description="Production REST API for Revvault early access drop waitlist registrations.",
         docs_url="/docs" if settings.app_env != "production" else None,
         redoc_url=None,
         lifespan=lifespan,
@@ -51,7 +51,7 @@ def create_app() -> FastAPI:
         allow_origins=settings.cors_origin_list,
         allow_credentials=False,
         allow_methods=["GET", "POST", "OPTIONS"],
-        allow_headers=["Content-Type", "Accept"],
+        allow_headers=["Content-Type", "Accept", "Authorization"],
         max_age=600,
     )
 

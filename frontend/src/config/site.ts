@@ -1,137 +1,168 @@
 /**
- * Single source of truth for brand copy, navigation, benefits, steps, and links.
- * Edit this file to customize the waitlist page for any product or startup.
+ * Single source of truth for REVVAULT brand copy, drop categories,
+ * policies, and social links. Edit this file to customize the site.
  */
 
-export const INTEREST_OPTIONS = [
-  "Engineering",
-  "Product Management",
-  "Design",
-  "Founder / Executive",
-  "Operations",
-  "Marketing & Growth",
-  "Other",
-] as const;
-
-export type InterestOption = (typeof INTEREST_OPTIONS)[number];
+export const DROP_ITEMS = ["Tees", "Jeans", "Shirts"] as const;
+export type DropItem = (typeof DROP_ITEMS)[number];
 
 export const siteConfig = {
   brand: {
-    name: "Kestrel",
-    legalName: "Kestrel Labs, Inc.",
-    domain: "kestrel.app",
-    contactEmail: "hello@kestrel.app",
-    statusLabel: "Coming Soon",
+    name: "REVVAULT",
+    legalName: "Revvault",
+    contactEmail: "hello@revvault.co",
+    statusLabel: "DROP 01 · BEFORE FEBRUARY",
     copyrightYear: 2026,
+    launchTargetIso: "2027-02-01T00:00:00+05:30",
   },
   navLinks: [
-    { label: "Benefits", href: "#benefits" },
+    { label: "The Drop", href: "#drops" },
     { label: "How it works", href: "#how-it-works" },
-    { label: "Early Access", href: "#join" },
   ],
   hero: {
-    badge: "Private Beta · Q1 2027",
-    headlineLine1: "Work at the speed",
-    headlineLine2: "of clear thought.",
+    badge: "Launching before February",
+    headlineStart: "Welcome to the",
+    headlineAccent: "Revvault.",
+    headlineEnd: "Built for the next drop.",
     description:
-      "A calm, precision-built workspace where product specs, architectural decisions, and releases stay in sync—without the noise of legacy trackers.",
-    emailPlaceholder: "name@company.com",
-    ctaLabel: "Get Early Access",
-    privacyNote: "No spam. Invites roll out weekly in small cohorts. Unsubscribe anytime.",
+      "Limited-run heavyweight tees, structured jeans, and tailored shirts. Join the waitlist now—we only message you about our drops.",
+    ctaLabel: "Join the waitlist",
+    secondaryLabel: "About the drop",
+    privacyNote: "No spam. Only drop alerts and early access before February.",
   },
-  benefits: {
-    eyebrow: "Why join early",
-    heading: "Built for teams who value signal over noise.",
+  marqueeItems: [
+    "DROP 01",
+    "TEES",
+    "JEANS",
+    "SHIRTS",
+    "LIMITED QUANTITIES",
+    "LAUNCHING BEFORE FEBRUARY",
+    "EARLY ACCESS ONLY",
+  ],
+  drops: {
+    eyebrow: "Drop 01 · Lineup",
+    heading: "Pick what you're waiting for.",
     subheading:
-      "Founding members receive direct access to the team, locked-in pricing, and priority onboarding.",
+      "Tap any piece below to pre-select it on your waitlist entry. Every silhouette ships in small numbered runs.",
     items: [
       {
-        id: "priority-access",
-        icon: "Zap" as const,
-        title: "Priority cohort invites",
+        id: "Tees" as DropItem,
+        code: "RV—01",
+        title: "Tees",
+        subtitle: "280 GSM Heavyweight",
         description:
-          "Skip the public queue. Waitlist members enter our private beta first in weekly guided cohorts.",
-        tag: "Batch 01",
+          "Boxy, structured drop-shoulder cuts with reinforced collar ribbing and washed matte finishes.",
+        tag: "Core Piece",
       },
       {
-        id: "founding-pricing",
-        icon: "ShieldCheck" as const,
-        title: "Locked founding rate",
+        id: "Jeans" as DropItem,
+        code: "RV—02",
+        title: "Jeans",
+        subtitle: "14 oz Raw & Washed Denim",
         description:
-          "Early workspaces keep 40% off team plans for the first 24 months after general availability.",
-        tag: "Founders",
+          "Relaxed straight-leg silhouettes engineered to stack clean over boots or low-profile sneakers.",
+        tag: "Signature Fit",
       },
       {
-        id: "direct-influence",
-        icon: "Compass" as const,
-        title: "Shape the roadmap",
+        id: "Shirts" as DropItem,
+        code: "RV—03",
+        title: "Shirts",
+        subtitle: "Structured Overshirts & Button-Downs",
         description:
-          "Direct Slack channel with product and engineering. Your workflows inform what ships every sprint.",
-        tag: "Co-design",
-      },
-      {
-        id: "white-glove",
-        icon: "Layers" as const,
-        title: "Zero-friction migration",
-        description:
-          "One-click import from Linear, Jira, and Notion—assisted personally by our onboarding engineers.",
-        tag: "Included",
+          "Crisp woven textures built for layering—minimal hardware, clean lines, zero loud branding.",
+        tag: "Limited Run",
       },
     ],
   },
   howItWorks: {
     eyebrow: "How it works",
-    heading: "Three quiet steps to your workspace.",
+    heading: "Get in before the vault opens.",
     steps: [
       {
         index: "01",
         title: "Join the waitlist",
         description:
-          "Reserve your spot in under 30 seconds with your email and optional team context.",
+          "Drop your name, email, Instagram, WhatsApp, and the pieces you want most from Drop 01.",
       },
       {
         index: "02",
-        title: "Receive early updates",
+        title: "Receive drop alerts only",
         description:
-          "Get concise engineering changelogs and beta previews—only when we ship something worth reading.",
+          "No daily newsletters or filler. We message you only when previews, sizing, or launch dates go live.",
       },
       {
         index: "03",
-        title: "Get exclusive early access",
+        title: "Early access before February",
         description:
-          "Claim your personal workspace invite as soon as your cohort opens, with founding perks intact.",
+          "Waitlist members get the private link first so you can lock your size before public release.",
       },
     ],
   },
-  finalCta: {
-    eyebrow: "Reserve your seat",
-    heading: "Ready to build with more clarity?",
+  form: {
+    eyebrow: "Drop 01 Waitlist",
+    heading: "Reserve your early access.",
     description:
-      "Leave your details below. We review every cohort carefully to keep onboarding personal and fast.",
+      "Welcome to the revvault. We will only message you about our drops.",
+    submitLabel: "Join the waitlist",
+    privacyLine: "No spam. We only message you about Revvault drops.",
+    successTitle: "You're on the list.",
+    successBody:
+      "We'll reach out personally before the February drop opens. Until then, keep watching.",
+  },
+  about: {
+    eyebrow: "About Revvault",
+    heading: "Small batches. Zero noise.",
+    paragraphs: [
+      "Revvault was built for people who care about cut, weight, and silhouette more than chasing every fast trend.",
+      "Instead of mass-producing endless restocks, we release focused seasonal drops—starting with Tees, Jeans, and Shirts before this February.",
+      "Joining the waitlist gives you first look, direct WhatsApp & Instagram drop notifications, and priority access when the doors unlock.",
+    ],
+    stats: [
+      { value: "01", label: "Debut drop batch" },
+      { value: "03", label: "Core silhouettes" },
+      { value: "FEB", label: "Launch window" },
+    ],
   },
   socials: [
-    { label: "X (Twitter)", href: "https://x.com", icon: "Twitter" as const },
-    { label: "GitHub", href: "https://github.com", icon: "Github" as const },
-    { label: "LinkedIn", href: "https://linkedin.com", icon: "Linkedin" as const },
+    { label: "Revvault Instagram", handle: "@revvault", href: "https://instagram.com" },
   ],
+  disclaimer:
+    "Not affiliated with or endorsed by Meta, Instagram, or WhatsApp. Drop dates and quantities are limited.",
   privacyPolicy: {
     updatedAt: "December 20, 2026",
     sections: [
       {
-        title: "What we collect",
-        body: "When you join the Kestrel waitlist, we store your full name, email address, and any optional phone number or role information you choose to provide.",
+        title: "Information we collect",
+        body: "When you join the Revvault launch waitlist, we collect your name, email address, Instagram handle, WhatsApp number, preferred drop categories (Tees, Jeans, Shirts), and your message consent preference.",
       },
       {
-        title: "How we use your data",
-        body: "We use this information solely to manage your waitlist position, send occasional product updates, and deliver your early access invitation. We never sell, rent, or broker personal data.",
+        title: "How we use your details",
+        body: "We only use your information to manage the waitlist and send updates about Revvault drops and early access. We never sell or share your personal details with third-party marketers.",
       },
       {
-        title: "Storage & security",
-        body: "Submissions are stored in an encrypted PostgreSQL database protected by transport-layer security, strict access controls, and row-level security policies.",
+        title: "Security & storage",
+        body: "Your submission is stored securely in PostgreSQL over encrypted connections with row-level access controls and server-side validation.",
       },
       {
-        title: "Your choices",
-        body: "You may request export or permanent deletion of your waitlist record at any time by writing to hello@kestrel.app.",
+        title: "Opt-out & deletion",
+        body: "You can unsubscribe or request deletion of your waitlist record at any time by replying to any drop message or emailing hello@revvault.co.",
+      },
+    ],
+  },
+  termsOfService: {
+    updatedAt: "December 20, 2026",
+    sections: [
+      {
+        title: "Waitlist membership",
+        body: "Joining the Revvault waitlist notifies you about upcoming drops and grants priority link access when available. It does not guarantee purchase availability or reserve inventory.",
+      },
+      {
+        title: "Drop communications",
+        body: "If you select Yes to receive drop messages, we may contact you via WhatsApp, email, or Instagram strictly regarding Revvault launches and updates.",
+      },
+      {
+        title: "Changes & launch timing",
+        body: "Drop silhouettes, pricing, quantities, and release timing before February may be adjusted to maintain product quality.",
       },
     ],
   },

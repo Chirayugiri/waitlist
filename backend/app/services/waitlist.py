@@ -1,4 +1,4 @@
-"""Business logic for waitlist registration and queries."""
+"""Business logic for Revvault waitlist registration and queries."""
 
 from __future__ import annotations
 
@@ -25,11 +25,7 @@ def get_waitlist_count(db: Session) -> int:
 def create_waitlist_entry(
     db: Session, payload: WaitlistCreateRequest
 ) -> tuple[WaitlistEntry, int]:
-    """Persist a new waitlist registration safely against concurrent duplicates.
-
-    Uses both a fast pre-check and PostgreSQL's unique constraint (catching
-    IntegrityError) so simultaneous duplicate requests always return 409.
-    """
+    """Persist a new waitlist registration safely against concurrent duplicates."""
     normalized_email = payload.email.lower()
 
     existing_id = db.execute(
@@ -42,8 +38,11 @@ def create_waitlist_entry(
     entry = WaitlistEntry(
         full_name=payload.full_name,
         email=normalized_email,
-        phone_number=payload.phone_number,
-        interest=payload.interest,
+        instagram_handle=payload.instagram_handle,
+        whatsapp_number=payload.whatsapp_number,
+        waist_size_inches=payload.waist_size_inches,
+        desired_items=payload.desired_items,
+        drop_consent=payload.drop_consent,
         status="pending",
     )
     db.add(entry)

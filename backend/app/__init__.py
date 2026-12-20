@@ -1,1 +1,1 @@
-"""Kestrel Waitlist Backend application package."""
+"""Revvault Waitlist Backend application package."""

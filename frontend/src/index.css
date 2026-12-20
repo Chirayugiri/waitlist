@@ -5,73 +5,212 @@
 @layer base {
   :root {
     color-scheme: dark;
-    --accent-blue: 79, 124, 255;
-    --accent-violet: 139, 123, 255;
+    --blood: #840101;
+    --hot: #c2141b;
+    --steel: #19405b;
+    --mist: #dddddd;
+    --ash: #9e9ea8;
+    --line: rgba(221, 221, 221, 0.12);
   }
 
   html {
-    background-color: #070709;
-    color: #f4f5f7;
-    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    background-color: #000000;
+    color: #dddddd;
+    font-family: "Instrument Sans", system-ui, -apple-system, sans-serif;
     overflow-x: clip;
   }
 
   body {
     min-height: 100svh;
     overflow-x: clip;
-    background-color: #070709;
+    background-color: #000000;
   }
 
   h1,
   h2,
   h3,
   h4 {
-    font-family: "Space Grotesk", "Inter", system-ui, sans-serif;
+    font-family: "Unbounded", "Instrument Sans", system-ui, sans-serif;
   }
 
   :focus-visible {
-    outline: 2px solid rgba(79, 124, 255, 0.85);
+    outline: 2px solid #c2141b;
     outline-offset: 2px;
   }
 }
 
-/* Subtle architectural grid masked toward edges */
-.bg-grid-pattern {
+/* Subtle perspective architectural grid over the animated canvas */
+.rv-grid {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.032) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.032) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: radial-gradient(ellipse 72% 58% at 50% 0%, #000 30%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 72% 58% at 50% 0%, #000 30%, transparent 100%);
+    linear-gradient(to right, rgba(221, 221, 221, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(221, 221, 221, 0.04) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(ellipse 80% 65% at 50% 35%, #000 18%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 65% at 50% 35%, #000 18%, transparent 100%);
 }
 
-/* Tactile fine grain overlay */
-.bg-noise-overlay {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  opacity: 0.024;
+.hero-vignette {
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.14) 0%, transparent 24%, rgba(0, 0, 0, 0.05) 65%, #000 100%),
+    radial-gradient(ellipse at center, transparent 42%, rgba(0, 0, 0, 0.28) 100%);
 }
 
-/* Glass surface panel */
-.glass-panel {
+.hero-vault {
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 42% 62% at 50% 50%, rgba(155, 11, 27, 0.15), transparent 78%),
+    radial-gradient(ellipse 75% 48% at 50% 108%, rgba(194, 20, 27, 0.18), transparent 72%);
+}
+
+.hero-vault::before,
+.hero-vault::after {
+  position: absolute;
+  top: 52%;
+  left: 50%;
+  width: min(74vw, 880px);
+  aspect-ratio: 1;
+  content: "";
+  border: 1px solid rgba(255, 96, 106, 0.26);
+  border-radius: 50%;
+  box-shadow: 0 0 24px rgba(194, 20, 27, 0.13), inset 0 0 24px rgba(194, 20, 27, 0.09);
+  transform: translate(-50%, -50%) scaleY(0.38) rotate(-13deg);
+  animation: vault-turn 28s linear infinite;
+}
+
+.hero-vault::after {
+  width: min(58vw, 660px);
+  border-color: rgba(98, 182, 232, 0.23);
+  box-shadow: 0 0 30px rgba(40, 120, 176, 0.12), inset 0 0 30px rgba(40, 120, 176, 0.08);
+  transform: translate(-50%, -50%) scaleY(0.44) rotate(25deg);
+  animation-direction: reverse;
+  animation-duration: 36s;
+}
+
+@keyframes vault-turn {
+  to { rotate: 360deg; }
+}
+
+@media (max-width: 640px) {
+  .hero-vault::before { width: 110vw; }
+  .hero-vault::after { width: 86vw; }
+}
+
+.product-art {
+  isolation: isolate;
+}
+
+.product-art::before,
+.product-art::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+}
+
+.product-art::after {
+  background: linear-gradient(180deg, transparent 45%, rgba(0, 0, 0, 0.42) 100%);
+}
+
+.product-art-1::before {
+  background:
+    radial-gradient(ellipse at 68% 28%, rgba(229, 67, 68, 0.42), transparent 34%),
+    linear-gradient(135deg, #391316 0%, #171014 52%, #08090d 100%);
+}
+
+.product-art-2::before {
+  background:
+    radial-gradient(ellipse at 36% 50%, rgba(60, 110, 142, 0.42), transparent 38%),
+    linear-gradient(135deg, #101c24 0%, #111317 55%, #08090d 100%);
+}
+
+.product-art-3::before {
+  background:
+    radial-gradient(ellipse at 70% 35%, rgba(194, 20, 27, 0.34), transparent 36%),
+    linear-gradient(135deg, #272020 0%, #171316 52%, #08090d 100%);
+}
+
+.product-orbit {
+  animation: orbit-drift 18s linear infinite;
+}
+
+.product-orbit-inner {
+  animation-direction: reverse;
+  animation-duration: 13s;
+}
+
+@keyframes orbit-drift {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* Fine film grain texture */
+.rv-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.032;
+}
+
+/* Subtle slow scanline shimmer across the animated background */
+@keyframes scan-drift {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(100vh);
+  }
+}
+
+.rv-scanline {
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(194, 20, 27, 0.06) 50%,
+    transparent 100%
+  );
+  animation: scan-drift 11s linear infinite;
+}
+
+/* Editorial hairline glass panel */
+.rv-panel {
   background: linear-gradient(
     180deg,
-    rgba(20, 22, 30, 0.72) 0%,
-    rgba(13, 14, 19, 0.78) 100%
+    rgba(14, 14, 18, 0.76) 0%,
+    rgba(7, 7, 10, 0.86) 100%
   );
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(221, 221, 221, 0.13);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.05),
-    0 24px 64px -24px rgba(0, 0, 0, 0.75);
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 32px 80px -30px rgba(0, 0, 0, 0.9);
 }
 
-/* Cursor-reactive hairline spotlight card */
+/* Sharp editorial input shell */
+.rv-input {
+  border: 1px solid rgba(221, 221, 221, 0.14);
+  background: rgba(5, 5, 8, 0.82);
+  transition: border-color 220ms ease, box-shadow 220ms ease, background-color 220ms ease;
+}
+
+.rv-input:hover {
+  border-color: rgba(221, 221, 221, 0.24);
+}
+
+.rv-input:focus-within {
+  border-color: rgba(194, 20, 27, 0.85);
+  box-shadow: 0 0 0 3px rgba(194, 20, 27, 0.18);
+  background: rgba(9, 9, 13, 0.96);
+}
+
+.rv-input[data-invalid="true"] {
+  border-color: rgba(248, 113, 113, 0.75);
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.12);
+}
+
+/* Spotlight drop card */
 .spotlight-card {
   position: relative;
-  background: rgba(14, 16, 22, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  transition: border-color 280ms ease, background-color 280ms ease, transform 280ms ease;
+  background: rgba(10, 10, 14, 0.72);
+  border: 1px solid rgba(221, 221, 221, 0.12);
+  transition: border-color 260ms ease, background-color 260ms ease, transform 260ms ease;
 }
 
 .spotlight-card::before {
@@ -80,47 +219,45 @@
   inset: 0;
   border-radius: inherit;
   background: radial-gradient(
-    360px circle at var(--spot-x, 50%) var(--spot-y, 0%),
-    rgba(var(--accent-blue), 0.11),
+    320px circle at var(--spot-x, 50%) var(--spot-y, 0%),
+    rgba(194, 20, 27, 0.18),
     transparent 62%
   );
   opacity: 0;
-  transition: opacity 320ms ease;
+  transition: opacity 300ms ease;
   pointer-events: none;
 }
 
 .spotlight-card:hover {
-  border-color: rgba(255, 255, 255, 0.15);
-  background: rgba(17, 19, 27, 0.85);
+  border-color: rgba(221, 221, 221, 0.28);
+  background: rgba(14, 14, 19, 0.86);
 }
 
 .spotlight-card:hover::before {
   opacity: 1;
 }
 
-/* Elevated animated hairline on input focus */
-.input-shell {
-  position: relative;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(10, 11, 16, 0.85);
-  transition: border-color 220ms ease, box-shadow 220ms ease, background-color 220ms ease;
+/* Crimson CTA glow button */
+.rv-cta {
+  background: linear-gradient(135deg, #c2141b 0%, #840101 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 12px 36px -12px rgba(194, 20, 27, 0.65);
+  transition: transform 200ms ease, filter 220ms ease, box-shadow 220ms ease;
 }
 
-.input-shell:focus-within {
-  border-color: rgba(79, 124, 255, 0.72);
-  box-shadow: 0 0 0 3px rgba(79, 124, 255, 0.14);
-  background: rgba(12, 14, 20, 0.96);
+.rv-cta:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 16px 44px -12px rgba(194, 20, 27, 0.82);
 }
 
-.input-shell[data-invalid="true"] {
-  border-color: rgba(248, 113, 113, 0.65);
-  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.1);
-}
-
-/* Subtle native <dialog> transition */
-dialog.kestrel-dialog {
+/* Native <dialog> transition */
+dialog.rv-dialog {
   opacity: 0;
-  transform: translateY(10px) scale(0.985);
+  transform: translateY(12px) scale(0.985);
   transition:
     opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
     transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -128,22 +265,22 @@ dialog.kestrel-dialog {
     display 220ms allow-discrete;
 }
 
-dialog.kestrel-dialog[open] {
+dialog.rv-dialog[open] {
   opacity: 1;
   transform: translateY(0) scale(1);
 }
 
 @starting-style {
-  dialog.kestrel-dialog[open] {
+  dialog.rv-dialog[open] {
     opacity: 0;
-    transform: translateY(10px) scale(0.985);
+    transform: translateY(12px) scale(0.985);
   }
 }
 
-dialog.kestrel-dialog::backdrop {
-  background: rgba(4, 5, 8, 0.72);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+dialog.rv-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   opacity: 0;
   transition:
     opacity 220ms ease,
@@ -151,34 +288,34 @@ dialog.kestrel-dialog::backdrop {
     display 220ms allow-discrete;
 }
 
-dialog.kestrel-dialog[open]::backdrop {
+dialog.rv-dialog[open]::backdrop {
   opacity: 1;
 }
 
 @starting-style {
-  dialog.kestrel-dialog[open]::backdrop {
+  dialog.rv-dialog[open]::backdrop {
     opacity: 0;
   }
 }
 
-/* Gentle status dot pulse — disabled under prefers-reduced-motion */
+/* Status indicator pulse */
 @keyframes status-pulse {
   0%,
   100% {
-    opacity: 0.9;
+    opacity: 1;
     transform: scale(1);
   }
   50% {
-    opacity: 0.45;
-    transform: scale(0.88);
+    opacity: 0.4;
+    transform: scale(0.84);
   }
 }
 
 .status-dot-pulse {
-  animation: status-pulse 2.6s ease-in-out infinite;
+  animation: status-pulse 2.2s ease-in-out infinite;
 }
 
-/* Animated SVG checkmark draw */
+/* Animated checkmark stroke draw */
 @keyframes stroke-draw {
   to {
     stroke-dashoffset: 0;
@@ -188,32 +325,151 @@ dialog.kestrel-dialog[open]::backdrop {
 .checkmark-draw {
   stroke-dasharray: 40;
   stroke-dashoffset: 40;
-  animation: stroke-draw 420ms cubic-bezier(0.22, 1, 0.36, 1) 120ms forwards;
+  animation: stroke-draw 460ms cubic-bezier(0.22, 1, 0.36, 1) 120ms forwards;
 }
 
-/* Respect reduced motion across all custom animations */
+/* Subtle horizontal marquee for drop banner */
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.rv-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 34s linear infinite;
+}
+
+.rv-marquee:hover .rv-marquee-track {
+  animation-play-state: paused;
+}
+
+/* Hero animated plasma mesh, rotating vault rings, and diagonal sheen */
+@keyframes hero-drift-a {
+  0%,
+  100% {
+    transform: translate3d(-4%, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(6%, 8%, 0) scale(1.08);
+  }
+}
+
+@keyframes hero-drift-b {
+  0%,
+  100% {
+    transform: translate3d(4%, -4%, 0) scale(1.04);
+  }
+  50% {
+    transform: translate3d(-6%, 6%, 0) scale(0.96);
+  }
+}
+
+@keyframes hero-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes hero-beam-sweep {
+  0% {
+    transform: translateX(-10%) skewX(-18deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.45;
+  }
+  80% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+.hero-mesh-a {
+  background: radial-gradient(
+    ellipse at 35% 45%,
+    rgba(194, 20, 27, 0.56) 0%,
+    rgba(132, 1, 1, 0.3) 38%,
+    transparent 72%
+  );
+  animation: hero-drift-a 12s ease-in-out infinite;
+  will-change: transform;
+}
+
+.hero-mesh-b {
+  background: radial-gradient(
+    ellipse at 70% 50%,
+    rgba(25, 64, 91, 0.62) 0%,
+    rgba(25, 64, 91, 0.24) 44%,
+    transparent 74%
+  );
+  animation: hero-drift-b 15s ease-in-out infinite;
+  will-change: transform;
+}
+
+.hero-ring-slow {
+  animation: hero-spin 42s linear infinite;
+  will-change: transform;
+}
+
+.hero-ring-reverse {
+  animation: hero-spin 58s linear infinite reverse;
+  will-change: transform;
+}
+
+.hero-beam {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.04) 42%,
+    rgba(194, 20, 27, 0.14) 50%,
+    rgba(255, 255, 255, 0.03) 58%,
+    transparent 100%
+  );
+  animation: hero-beam-sweep 9.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
+  .rv-scanline,
   .status-dot-pulse,
-  .checkmark-draw {
+  .checkmark-draw,
+  .rv-marquee-track,
+  .hero-mesh-a,
+  .hero-mesh-b,
+  .hero-ring-slow,
+  .hero-ring-reverse,
+  .hero-beam {
     animation: none;
     stroke-dashoffset: 0;
   }
 
+  .hero-vault::before,
+  .hero-vault::after {
+    animation: none;
+  }
+
+  .product-orbit {
+    animation: none;
+  }
+
+  .rv-input,
   .spotlight-card,
   .spotlight-card::before,
-  .input-shell,
-  dialog.kestrel-dialog,
-  dialog.kestrel-dialog::backdrop {
+  .rv-cta,
+  dialog.rv-dialog,
+  dialog.rv-dialog::backdrop {
     transition: none;
   }
-}
-
-/* Ensure native select chevron looks crisp on dark surfaces */
-select.kestrel-select option {
-  background-color: #0d0e12;
-  color: #f4f5f7;
 }

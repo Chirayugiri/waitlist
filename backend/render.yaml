@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: kestrel-waitlist-api
+    name: revvault-waitlist-api
     runtime: python
     rootDir: backend
     plan: free

@@ -19,16 +19,19 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    app_name: str = "Kestrel Waitlist API"
+    app_name: str = "Revvault Waitlist API"
     app_env: Literal["development", "staging", "production", "test"] = "development"
     debug: bool = False
     log_level: str = "INFO"
 
     database_url: str = Field(
         ...,
-        description="PostgreSQL connection string (Supabase or Neon).",
+        description="Supabase PostgreSQL connection string.",
     )
     auto_create_tables: bool = True
+
+    admin_username: str = ""
+    admin_password: str = ""
 
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
@@ -42,7 +45,7 @@ class Settings(BaseSettings):
         url = value.strip()
         if not url:
             raise ValueError("DATABASE_URL must not be empty.")
-        # Normalize common Supabase/Neon/Heroku connection prefixes to psycopg v3 driver.
+        # Normalize Supabase PostgreSQL connection prefixes to the psycopg v3 driver.
         if url.startswith("postgres://"):
             url = "postgresql+psycopg://" + url[len("postgres://") :]
         elif url.startswith("postgresql://"):

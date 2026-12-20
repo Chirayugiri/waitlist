@@ -1,18 +1,29 @@
-"""SQLAlchemy model for waitlist registrations."""
+"""SQLAlchemy model for Revvault waitlist registrations."""
 
 from __future__ import annotations
 
 import uuid
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, DateTime, Index, String, UniqueConstraint, Uuid, func
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    Index,
+    Integer,
+    String,
+    UniqueConstraint,
+    Uuid,
+    func,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database.session import Base
 
 
 class WaitlistEntry(Base):
-    """Represents a single user registered for early access."""
+    """Represents a single subscriber registered for the Revvault drop waitlist."""
 
     __tablename__ = "waitlist"
     __table_args__ = (
@@ -20,6 +31,10 @@ class WaitlistEntry(Base):
         CheckConstraint(
             "status IN ('pending', 'invited', 'joined', 'unsubscribed')",
             name="ck_waitlist_status",
+        ),
+        CheckConstraint(
+            "waist_size_inches IS NULL OR waist_size_inches IN (26, 28, 30, 32, 34, 36)",
+            name="ck_waitlist_waist_size_range",
         ),
         Index("ix_waitlist_email", "email"),
         Index("ix_waitlist_created_at", "created_at"),
@@ -32,8 +47,12 @@ class WaitlistEntry(Base):
     )
     full_name: Mapped[str] = mapped_column(String(120), nullable=False)
     email: Mapped[str] = mapped_column(String(255), nullable=False)
-    phone_number: Mapped[str | None] = mapped_column(String(32), nullable=True)
-    interest: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    instagram_handle: Mapped[str] = mapped_column(String(64), nullable=False)
+    whatsapp_number: Mapped[str] = mapped_column(String(32), nullable=False)
+    # Nullable to preserve legacy rows created before waist sizing was collected.
+    waist_size_inches: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    desired_items: Mapped[list[str]] = mapped_column(JSON, nullable=False)
+    drop_consent: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     status: Mapped[str] = mapped_column(
         String(32),
         nullable=False,

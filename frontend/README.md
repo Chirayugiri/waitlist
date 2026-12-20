@@ -1,6 +1,6 @@
-# Kestrel — Waitlist Website
+# REVVAULT — Launch Waitlist Website
 
-A dark-aesthetic, production-ready waitlist website built with **React + TypeScript + Tailwind CSS + GSAP** on the frontend, **FastAPI + SQLAlchemy + Pydantic v2** on the backend, and **PostgreSQL** (**Supabase** or **Neon**) for persistent storage.
+A dark, editorial waitlist website inspired by **pbmaxxing.com**, built with **React + TypeScript + Tailwind CSS + GSAP**, a full-viewport **animated HTML5 canvas aura background**, **FastAPI + SQLAlchemy + Pydantic v2**, and **Supabase PostgreSQL** for persistent storage.
 
 ---
 
@@ -33,10 +33,12 @@ waitlist/
 │   │   ├── models/            # SQLAlchemy WaitlistEntry model
 │   │   ├── schemas/           # Pydantic v2 request/response validation
 │   │   ├── services/          # Concurrency-safe registration logic
-│   │   ├── config.py          # Environment config + Supabase/Neon URL normalization
+│   │   ├── config.py          # Environment config + Supabase PostgreSQL URL normalization
 │   │   └── main.py            # App factory, CORS, lifespan schema init
 │   ├── migrations/
-│   │   └── 001_create_waitlist.sql
+│   │   ├── 001_create_waitlist.sql
+│   │   ├── 002_add_waist_size.sql
+│   │   └── 003_restrict_waist_sizes.sql
 │   ├── tests/
 │   │   └── test_waitlist_api.py
 │   ├── .env.example
@@ -59,24 +61,34 @@ Edit **[frontend/src/config/site.ts](frontend/src/config/site.ts)** to change:
 
 ## 1. Cloud Database Setup (Free Tier)
 
-### Option A — Supabase PostgreSQL (Recommended)
+### Supabase PostgreSQL
 1. Create a free project at [supabase.com](https://supabase.com).
-2. Open **SQL Editor** and run [`backend/migrations/001_create_waitlist.sql`](backend/migrations/001_create_waitlist.sql).
+2. Open **SQL Editor** and run [`backend/migrations/001_create_waitlist.sql`](backend/migrations/001_create_waitlist.sql) for a new database. For a database that has already run migrations 001 and 002, run [`backend/migrations/003_restrict_waist_sizes.sql`](backend/migrations/003_restrict_waist_sizes.sql) to allow only 26, 28, 30, 32, 34, or 36 inches.
    - Creates the `waitlist` table with `UUID` primary key, unique lowercase email index, status check constraint, and enables **Row Level Security (RLS)** so the public anon API cannot access registrant rows.
-3. Open **Connect → Connection string** and copy the **Transaction pooler** (port `6543`) or **Direct connection** URI. Append `?sslmode=require` if not already present.
+3. In **Connect**, copy the **Session pooler** connection string (recommended for the long-lived SQLAlchemy sessions used by this API). Use the URI exactly as shown, including `sslmode=require`.
+4. Put the connection URI in `backend/.env` as `DATABASE_URL`. Keep this secret server-side; never add it to frontend environment variables.
 
-### Option B — Neon PostgreSQL (Alternative)
-1. Create a free project at [neon.tech](https://neon.tech).
-2. Run [`backend/migrations/001_create_waitlist.sql`](backend/migrations/001_create_waitlist.sql) inside the Neon SQL Editor.
-3. Copy your pooled connection string (`postgresql://...?sslmode=require`).
-
-> `backend/app/config.py` automatically normalizes `postgres://` and `postgresql://` URLs to `postgresql+psycopg://` (psycopg v3).
+> `backend/app/config.py` automatically normalizes Supabase's `postgres://` and `postgresql://` URLs to `postgresql+psycopg://` (psycopg v3).
 
 ---
 
 ## 2. Local Development
 
-### Backend (FastAPI)
+### Quick Start (Single Command)
+
+```bash
+./run.sh
+```
+
+`run.sh` checks prerequisites, creates the Python virtualenv and installs dependencies if missing, starts both FastAPI (`http://127.0.0.1:8000`) and Vite (`http://127.0.0.1:5173`), and stops both cleanly on `Ctrl+C`.
+
+- If `backend/.env` exists, it uses your configured Supabase `DATABASE_URL`.
+- If `backend/.env` does not exist yet, it falls back temporarily to `backend/waitlist_dev.db` (SQLite) so you can run the app immediately.
+- Override ports anytime with `BACKEND_PORT=8080 FRONTEND_PORT=5174 ./run.sh`.
+
+### Manual Setup
+
+#### Backend (FastAPI)
 
 ```bash
 cd backend
@@ -85,7 +97,8 @@ source .venv/bin/activate
 pip install -r requirements.txt
 
 cp .env.example .env
-# Edit .env and set DATABASE_URL to your Supabase or Neon PostgreSQL URI
+# Edit .env and set DATABASE_URL to your Supabase Session pooler URI
+# Replace ADMIN_USERNAME and ADMIN_PASSWORD with unique, strong credentials
 
 uvicorn app.main:app --reload --port 8000
 ```
@@ -114,6 +127,12 @@ npm run dev
 
 Visit `http://localhost:5173`.
 
+Open `http://localhost:5173/dashboard` for the private waitlist dashboard. It uses
+`ADMIN_USERNAME` and `ADMIN_PASSWORD` from `backend/.env`; these credentials stay
+in the browser tab's memory and are cleared when you sign out or close the tab.
+The dashboard API is protected with HTTP Basic authentication, so deploy it only
+over HTTPS and never put admin credentials in `frontend/.env` or `VITE_*` settings.
+
 ---
 
 ## 3. REST API Reference
@@ -123,15 +142,19 @@ Visit `http://localhost:5173`.
 | `GET` | `/api/health` | Verifies API and database connectivity (`200` ok / `503` degraded) |
 | `GET` | `/api/waitlist/count` | Returns exact registered count from PostgreSQL (`{ "count": 42 }`) |
 | `POST` | `/api/waitlist` | Validates and persists a registration (`201`, `409` duplicate, `422` invalid, `429` rate limited) |
+| `GET` | `/api/admin/waitlist` | Lists paginated signups; requires configured dashboard credentials |
 
 ### Example `POST /api/waitlist` request
 
 ```json
 {
-  "full_name": "Maya Lin",
-  "email": "maya@acme.co",
-  "phone_number": "+1 (415) 555-0192",
-  "interest": "Engineering"
+  "full_name": "Aarav Mehta",
+  "email": "aarav@example.com",
+  "instagram_handle": "@aarav.fits",
+  "whatsapp_number": "+91 98765 43210",
+  "waist_size_inches": 32,
+  "desired_items": ["Tees", "Jeans"],
+  "drop_consent": true
 }
 ```
 
@@ -162,7 +185,8 @@ Visit `http://localhost:5173`.
 1. Push this repository to GitHub.
 2. In [Render](https://render.com), choose **New → Blueprint** and point it to `backend/render.yaml` (or create a Web Service with Root Directory `backend`, Build `pip install -r requirements.txt`, Start `uvicorn app.main:app --host 0.0.0.0 --port $PORT`).
 3. Set secrets in Render Environment Variables:
-   - `DATABASE_URL` — your Supabase or Neon PostgreSQL URI (`?sslmode=require`)
+  - `DATABASE_URL` — your Supabase Session pooler PostgreSQL URI (`?sslmode=require`)
+  - `ADMIN_USERNAME` and `ADMIN_PASSWORD` — unique dashboard credentials (use a long, random password)
    - `CORS_ORIGINS` — your deployed frontend URL (e.g., `https://your-app.vercel.app`)
    - `AUTO_CREATE_TABLES` — `false` if you ran `001_create_waitlist.sql` manually, or `true` to auto-create on boot
 4. Verify `https://<your-render-service>.onrender.com/api/health` returns `{ "status": "ok", "database": "connected" }`.

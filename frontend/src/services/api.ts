@@ -1,6 +1,7 @@
 import type {
   ApiErrorDetail,
   ApiErrorPayload,
+  AdminWaitlistResponse,
   WaitlistCountResponse,
   WaitlistCreateResponse,
   WaitlistPayload,
@@ -92,4 +93,35 @@ export async function submitWaitlistEntry(
   }
 
   return (await response.json()) as WaitlistCreateResponse;
+}
+
+function encodeBasicCredentials(username: string, password: string): string {
+  const bytes = new TextEncoder().encode(`${username}:${password}`);
+  let binary = "";
+  bytes.forEach((byte) => { binary += String.fromCharCode(byte); });
+  return `Basic ${btoa(binary)}`;
+}
+
+export async function fetchAdminWaitlist(
+  username: string,
+  password: string,
+  offset = 0,
+  limit = 30
+): Promise<AdminWaitlistResponse> {
+  let response: Response;
+  try {
+    response = await fetch(apiUrl(`/api/admin/waitlist?limit=${limit}&offset=${offset}`), {
+      method: "GET",
+      headers: {
+        Accept: "application/json",
+        Authorization: encodeBasicCredentials(username, password),
+      },
+      cache: "no-store",
+    });
+  } catch {
+    throw new ApiClientError("Unable to reach the server. Please try again.", 0, "NETWORK_ERROR");
+  }
+
+  if (!response.ok) throw await parseError(response);
+  return (await response.json()) as AdminWaitlistResponse;
 }
