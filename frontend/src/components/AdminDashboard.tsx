@@ -1,10 +1,18 @@
-import { useState, type FormEvent } from "react";
-import { ArrowLeft, LogOut, RefreshCw, ShieldCheck, Users } from "lucide-react";
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { ArrowLeft, LogOut, RefreshCw, Search, ShieldCheck, Users } from "lucide-react";
 import { ApiClientError, fetchAdminWaitlist } from "../services/api";
 import type { AdminWaitlistEntry } from "../types/waitlist";
 import { BrandMark } from "./BrandMark";
 
-const PAGE_SIZE = 30;
+const PAGE_SIZE = 100;
+const SESSION_KEY = "revvault_dashboard_session";
+const SESSION_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
+
+interface DashboardSession {
+  username: string;
+  password: string;
+  expiresAt: number;
+}
 
 export function AdminDashboard() {
   const [username, setUsername] = useState("");
@@ -14,6 +22,51 @@ export function AdminDashboard() {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
+  const [sort, setSort] = useState<"newest" | "oldest">("newest");
+  const [consentFilter, setConsentFilter] = useState<"all" | "yes" | "no">("all");
+  const [waistFilter, setWaistFilter] = useState("all");
+  const [itemFilter, setItemFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
+
+  useEffect(() => {
+    const stored = sessionStorage.getItem(SESSION_KEY);
+    if (!stored) return;
+
+    try {
+      const session = JSON.parse(stored) as DashboardSession;
+      if (!session.username || !session.password || !session.expiresAt || session.expiresAt <= Date.now()) {
+        sessionStorage.removeItem(SESSION_KEY);
+        return;
+      }
+
+      setUsername(session.username);
+      setPassword(session.password);
+      setLoading(true);
+      fetchAdminWaitlist(session.username, session.password, 0, PAGE_SIZE)
+        .then((page) => {
+          setEntries(page.entries);
+          setTotal(page.total);
+          setAuthenticated(true);
+        })
+        .catch((caught) => {
+          sessionStorage.removeItem(SESSION_KEY);
+          setAuthenticated(false);
+          setError(caught instanceof Error ? caught.message : "Your saved session could not be restored.");
+        })
+        .finally(() => setLoading(false));
+    } catch {
+      sessionStorage.removeItem(SESSION_KEY);
+    }
+  }, []);
+
+  const saveSession = (adminUsername: string, adminPassword: string) => {
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+      username: adminUsername,
+      password: adminPassword,
+      expiresAt: Date.now() + SESSION_DURATION_MS,
+    }));
+  };
 
   const loadPage = async (offset = 0, append = false) => {
     setLoading(true);
@@ -25,6 +78,7 @@ export function AdminDashboard() {
       setAuthenticated(true);
     } catch (caught) {
       if (caught instanceof ApiClientError && caught.status === 401) {
+        sessionStorage.removeItem(SESSION_KEY);
         setAuthenticated(false);
         setEntries([]);
         setError("Those credentials didn’t match. Please try again.");
@@ -38,17 +92,60 @@ export function AdminDashboard() {
 
   const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    await loadPage();
+    setLoading(true);
+    setError("");
+    try {
+      const page = await fetchAdminWaitlist(username, password, 0, PAGE_SIZE);
+      saveSession(username, password);
+      setEntries(page.entries);
+      setTotal(page.total);
+      setAuthenticated(true);
+    } catch (caught) {
+      if (caught instanceof ApiClientError && caught.status === 401) {
+        setError("Invalid username or password. Please try again.");
+      } else {
+        setError(caught instanceof Error ? caught.message : "Unable to log in. Please try again later.");
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleLogout = () => {
-    setAuthenticated(false);
-    setEntries([]);
-    setTotal(0);
     setUsername("");
     setPassword("");
+    setAuthenticated(false);
+    setEntries([]);
     setError("");
+    sessionStorage.removeItem(SESSION_KEY);
   };
+
+  const filteredEntries = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return entries.filter((entry) => {
+      const matchesSearch = !query || [
+        entry.full_name,
+        entry.email,
+        entry.instagram_handle,
+        entry.whatsapp_number,
+      ].some((value) => value.toLowerCase().includes(query));
+      const matchesConsent = consentFilter === "all" || (consentFilter === "yes" ? entry.drop_consent : !entry.drop_consent);
+      const matchesWaist = waistFilter === "all" || (entry.waist_size_inches !== null && String(entry.waist_size_inches) === waistFilter);
+      const matchesItem = itemFilter === "all" || entry.desired_items.some((item) => item.toLowerCase() === itemFilter.toLowerCase());
+      const matchesStatus = statusFilter === "all" || entry.status === statusFilter;
+
+      return matchesSearch && matchesConsent && matchesWaist && matchesItem && matchesStatus;
+    });
+  }, [entries, search, consentFilter, waistFilter, itemFilter, statusFilter]);
+
+  const sortedEntries = useMemo(() => {
+    return filteredEntries.sort((a, b) => {
+      const dateA = new Date(a.created_at).getTime();
+      const dateB = new Date(b.created_at).getTime();
+
+      return sort === "newest" ? dateB - dateA : dateA - dateB;
+    });
+  }, [filteredEntries, sort]);
 
   if (!authenticated) {
     return (
@@ -65,26 +162,11 @@ export function AdminDashboard() {
             <form onSubmit={handleLogin} className="mt-6 space-y-4">
               <div>
                 <label htmlFor="admin-username" className="mb-1.5 block font-mono text-[10px] uppercase tracking-wider text-ash">Username</label>
-                <input
-                  id="admin-username"
-                  value={username}
-                  onChange={(event) => setUsername(event.target.value)}
-                  autoComplete="username"
-                  required
-                  className="rv-input w-full rounded-lg px-3 py-3 text-sm text-mist outline-none"
-                />
+                <input id="admin-username" value={username} onChange={(event) => setUsername(event.target.value)} autoComplete="username" required className="rv-input w-full rounded-lg px-3 py-3 text-sm text-mist outline-none" />
               </div>
               <div>
                 <label htmlFor="admin-password" className="mb-1.5 block font-mono text-[10px] uppercase tracking-wider text-ash">Password</label>
-                <input
-                  id="admin-password"
-                  type="password"
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  autoComplete="current-password"
-                  required
-                  className="rv-input w-full rounded-lg px-3 py-3 text-sm text-mist outline-none"
-                />
+                <input id="admin-password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" required className="rv-input w-full rounded-lg px-3 py-3 text-sm text-mist outline-none" />
               </div>
               {error && <p role="alert" className="rounded-lg border border-hot/40 bg-hot/10 px-3 py-2 text-xs text-red-200">{error}</p>}
               <button type="submit" disabled={loading} className="rv-cta flex w-full items-center justify-center gap-2 rounded-lg px-4 py-3 text-xs font-semibold uppercase tracking-wider text-white disabled:opacity-60">
@@ -92,16 +174,16 @@ export function AdminDashboard() {
               </button>
             </form>
           </div>
-          <p className="mt-4 text-center text-[10px] text-muted">Credentials are kept in memory only for this tab.</p>
+          <p className="mt-4 text-center text-[10px] text-muted">Secure session is retained for 7 days in this browser tab.</p>
         </section>
       </main>
     );
   }
 
   return (
-    <main className="min-h-svh bg-[#070709] px-4 pb-10 pt-5 text-mist sm:px-6 sm:pt-8">
-      <div className="mx-auto max-w-3xl">
-        <header className="flex items-center justify-between border-b border-white/10 pb-5">
+    <main className="flex min-h-screen flex-col bg-[#0c0c10] px-3 py-4 sm:px-6 sm:py-8">
+      <div className="mx-auto w-full max-w-4xl">
+        <header className="flex items-center justify-between">
           <a href="/" className="flex items-center gap-2.5">
             <BrandMark className="h-7 w-7" />
             <span className="font-display text-xs font-bold tracking-wordmark">REVVAULT</span>
@@ -131,8 +213,63 @@ export function AdminDashboard() {
 
         {error && <p role="alert" className="mb-4 rounded-lg border border-hot/40 bg-hot/10 px-3 py-2.5 text-xs text-red-200">{error}</p>}
 
+        <section aria-label="Dashboard filters and insights" className="mb-4 space-y-3">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <article className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+              <p className="font-display text-lg font-semibold tabular-nums">{filteredEntries.length}</p>
+              <p className="font-mono text-[8px] uppercase tracking-wider text-ash">Filtered</p>
+            </article>
+            <article className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+              <p className="font-display text-lg font-semibold tabular-nums">{entries.filter((entry) => entry.drop_consent).length}</p>
+              <p className="font-mono text-[8px] uppercase tracking-wider text-ash">Consent yes</p>
+            </article>
+            <article className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+              <p className="font-display text-lg font-semibold tabular-nums">{entries.filter((entry) => entry.desired_items.length > 0).length}</p>
+              <p className="font-mono text-[8px] uppercase tracking-wider text-ash">Item selections</p>
+            </article>
+          </div>
+
+          <div className="rounded-xl border border-white/10 bg-[#0c0c10] p-3">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
+              <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search name, email, Instagram, WhatsApp" className="rv-input w-full rounded-lg py-2.5 pl-9 pr-3 text-xs text-mist outline-none" />
+            </div>
+            <div className="mt-2 grid grid-cols-1 gap-2 min-[360px]:grid-cols-2 sm:grid-cols-3">
+              <FilterSelect label="Order" value={sort} onChange={(value) => setSort(value as "newest" | "oldest")}>
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+              </FilterSelect>
+              <FilterSelect label="Consent" value={consentFilter} onChange={(value) => setConsentFilter(value as "all" | "yes" | "no")}>
+                <option value="all">All consent</option>
+                <option value="yes">Yes only</option>
+                <option value="no">No only</option>
+              </FilterSelect>
+              <FilterSelect label="Waist" value={waistFilter} onChange={setWaistFilter}>
+                <option value="all">All waist sizes</option>
+                {[26, 28, 30, 32, 34, 36].map((size) => <option key={size} value={String(size)}>{size} inches</option>)}
+              </FilterSelect>
+              <FilterSelect label="Item" value={itemFilter} onChange={setItemFilter}>
+                <option value="all">All items</option>
+                <option value="Tees">Tees</option>
+                <option value="Jeans">Jeans</option>
+                <option value="Shirts">Shirts</option>
+              </FilterSelect>
+              <FilterSelect label="Status" value={statusFilter} onChange={setStatusFilter}>
+                <option value="all">All statuses</option>
+                <option value="pending">Pending</option>
+                <option value="invited">Invited</option>
+                <option value="joined">Joined</option>
+                <option value="unsubscribed">Unsubscribed</option>
+              </FilterSelect>
+              <button type="button" onClick={() => { setSearch(""); setSort("newest"); setConsentFilter("all"); setWaistFilter("all"); setItemFilter("all"); setStatusFilter("all"); }} className="mt-4 rounded-lg border border-white/15 px-3 py-2 text-[10px] text-ash hover:border-hot/60 hover:text-mist">
+                Clear filters
+              </button>
+            </div>
+          </div>
+        </section>
+
         <section aria-label="Waitlist subscribers" className="space-y-3">
-          {entries.map((entry) => (
+          {sortedEntries.map((entry) => (
             <article key={entry.id} className="rounded-xl border border-white/10 bg-[#0c0c10] p-4 sm:p-5">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -157,7 +294,7 @@ export function AdminDashboard() {
               </div>
             </article>
           ))}
-          {entries.length === 0 && !loading && <div className="rounded-xl border border-dashed border-white/15 px-4 py-10 text-center text-sm text-ash">No waitlist entries yet.</div>}
+          {sortedEntries.length === 0 && !loading && <div className="rounded-xl border border-dashed border-white/15 px-4 py-10 text-center text-sm text-ash">No waitlist entries yet.</div>}
         </section>
 
         {entries.length < total && (
@@ -165,9 +302,20 @@ export function AdminDashboard() {
             {loading ? "Loading…" : `Load more (${total - entries.length} left)`}
           </button>
         )}
-        <p className="mt-6 text-center font-mono text-[9px] text-muted">{entries.length} of {total} records · private admin view</p>
+        <p className="mt-6 text-center font-mono text-[9px] text-muted">{sortedEntries.length} of {total} records · private admin view</p>
       </div>
     </main>
+  );
+}
+
+function FilterSelect({ label, value, onChange, children }: { label: string; value: string; onChange: (value: string) => void; children: ReactNode }) {
+  return (
+    <label className="block">
+      <span className="mb-1 block font-mono text-[8px] uppercase tracking-wider text-muted">{label}</span>
+      <select value={value} onChange={(event) => onChange(event.target.value)} className="rv-input w-full rounded-lg px-2 py-2 text-[10px] text-mist outline-none">
+        {children}
+      </select>
+    </label>
   );
 }
 

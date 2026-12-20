@@ -417,7 +417,7 @@ export function WaitlistForm({
             aria-invalid={Boolean(errors.waist_size_inches)}
             aria-describedby={`${formId}-waist-hint${errors.waist_size_inches ? ` ${formId}-waist-error` : ""}`}
             disabled={isSubmitting}
-            className="w-full rounded-lg bg-transparent px-3 py-2.5 text-sm text-mist focus:outline-none disabled:opacity-60"
+            className="w-full rounded-lg bg-[#0c0c10] px-3 py-2.5 text-sm text-mist [color-scheme:dark] focus:outline-none disabled:opacity-60"
             {...register("waist_size_inches", {
               required: "Choose your waist size in inches.",
               setValueAs: (value: string) => value === "" ? "" : Number(value),
@@ -448,7 +448,7 @@ export function WaitlistForm({
           What do you want? <span className="text-hot">*</span>
         </legend>
 
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-3">
           {DROP_ITEMS.map((item) => {
             const active = selectedItems.includes(item);
             return (
